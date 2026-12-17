@@ -79,8 +79,8 @@ export const HOLES: Hole[] = [
     ],
     fieldNote: {
       title: "grep the kex",
-      command: "ssh -v user@host 2>&1 | grep 'kex: algorithm'",
-      text: "ssh -v writes its debug lines to stderr, hence 2>&1. One line, one answer.",
+      command: "ssh -v user@host exit 2>&1 | grep 'kex: algorithm'",
+      text: "`exit` makes ssh log in and leave at once, so the pipe ends. ssh -v writes its debug lines to stderr, hence 2>&1. One line, one answer.",
     },
   },
   {
@@ -254,8 +254,8 @@ export const HOLES: Hole[] = [
     ],
     fieldNote: {
       title: "All three at once",
-      command: "ssh -v user@host 2>&1 | grep -E 'kex: (algorithm|host key)|cipher:'",
-      text: "Key exchange, host key and ciphers in four lines. Only the first decides whether Pcap's recording ever opens.",
+      command: "ssh -v user@host exit 2>&1 | grep -E 'kex: (algorithm|host key)|cipher:'",
+      text: "Key exchange, host key and ciphers in four lines. Mind the `-E`: it makes `|` mean \"or\". Without it grep hunts for the literal brackets and bars, and finds nothing. Only the first line decides whether Pcap's recording ever opens.",
     },
   },
   {
