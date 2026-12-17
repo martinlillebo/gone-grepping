@@ -1,0 +1,9 @@
+{
+  "//": "Typechecks the game rules and content without DOM types, so any browser API use there fails the build.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2024"],
+    "types": []
+  },
+  "include": ["src/game", "src/content"]
+}
