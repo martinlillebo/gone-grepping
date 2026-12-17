@@ -81,3 +81,4 @@ Next up:
 2. Listen to the sound and music in a real browser (tests can't).
 3. Listen to the five tracks in a real browser and tune the mix (lead vs pad vs drums).
 4. Phone layout: the stage scales down, but banners get small below ~700 px wide.
+5. The review of 2026-12-17: bugs, design, content and the rest, in [todo.md](todo.md).
