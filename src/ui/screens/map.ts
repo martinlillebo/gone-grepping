@@ -39,7 +39,7 @@ export class MapScreen implements Screen {
     app.scene.fishing = false;
     app.scene.sharkOn = false;
     app.scene.setCast(["a", "b", "c", "d", "e"], 0.8, true);
-    app.music("lake");
+    app.music("title");
     const map = h("div", { class: "map" }, h("h2", { text: "LATTICE LAKE" }));
     // The path between holes, drawn as dotted footprints.
     const svgNS = "http://www.w3.org/2000/svg";

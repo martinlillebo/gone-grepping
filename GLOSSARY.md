@@ -45,6 +45,10 @@ Consecutive right catches; multiplies catch points up to ×2.
 **Field note**:
 The real one-liner at the end of a Hole that does what the player just did by hand.
 
+**Fish speed**:
+The setting for slow fish (half speed). `calm` in code and saves.
+_Avoid_: Calm water (old name: players didn't know what it did)
+
 **Catch log**:
 The collection of **Species**: every algorithm the lake's fish name, with status, fact and source.
 _Avoid_: Pokédex, glossary (this file)

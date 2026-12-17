@@ -50,7 +50,7 @@ export class FishingScreen implements Screen {
       app.scene.popup("Mine.", "#ff8f8f", HOOK_X + 40, 120);
     };
     app.scene.setCast(["a", "b", "c", "d", "e"], this.hole.speed, true);
-    app.music(this.hole.shark && this.hole.timer ? "boss" : "lake");
+    app.music(this.hole.shark && this.hole.timer ? "boss" : this.index);
     this.run = newRun(this.hole);
     void this.begin();
   }
@@ -79,7 +79,7 @@ export class FishingScreen implements Screen {
     this.app.scene.hookLane = Math.floor(cast.lines.length / 2);
     this.app.scene.hookX = HOOK_X;
     this.resume();
-    this.hud.cmd.innerHTML = `<span class="prompt">tux@lattice-lake:~$</span> ${rich(cast.command).replace(/^<code>|<\/code>$/g, "")}`;
+    this.hud.cmd.innerHTML = `<span class="prompt">tux@lake:~$</span> ${rich(cast.command).replace(/^<code>|<\/code>$/g, "")}`;
     this.hud.cmd.title = cast.command;
     this.renderTicket();
     this.renderStats();
@@ -401,11 +401,23 @@ export class FishingScreen implements Screen {
       { class: "pause", role: "dialog" },
       h("h3", { text: "Paused" }),
       h("button", { class: "btn primary", onclick: () => this.togglePause(), html: "Resume <span class='key'>Esc</span>" }),
+      this.speedButton(),
       h("button", { class: "btn", onclick: () => app.go(new FishingScreen(app, this.index, true)), text: "Restart hole" }),
       h("button", { class: "btn", onclick: () => void openLog(app), text: "Catch log" }),
       h("button", { class: "btn", onclick: () => app.go(new MapScreen(app, this.index)), text: "Back to the lake map" }),
     );
     app.stage.ui.append(this.pauseEl);
+  }
+
+  private speedButton(): HTMLButtonElement {
+    const b = h("button", { class: "btn", title: "Slow fish give you twice the time to read each banner." });
+    const render = () => (b.textContent = `Fish speed: ${this.app.progress.settings.calm ? "slow" : "normal"}`);
+    b.addEventListener("click", () => {
+      this.app.toggle("calm");
+      render();
+    });
+    render();
+    return b;
   }
 
   key(e: KeyboardEvent): void {

@@ -168,9 +168,41 @@ code {
   gap: 10px;
 }
 
-.title-menu .row {
+.title-menu .hint {
+  font-size: 18px;
+  color: var(--muted);
+  margin-top: -4px;
+}
+
+/* ---------- Corner toggles ---------- */
+
+.corner {
+  right: 8px;
+  top: 8px;
   display: flex;
-  gap: 8px;
+  gap: 6px;
+  z-index: 40;
+}
+
+.corner-btn {
+  width: 38px;
+  height: 36px;
+  padding: 4px 6px;
+  background: rgba(9, 20, 38, 0.92);
+  border: 2px solid var(--edge);
+  color: var(--ice);
+  line-height: 0;
+}
+
+.corner-btn:hover,
+.corner-btn:focus-visible {
+  border-color: var(--amber);
+  color: var(--amber);
+  outline: none;
+}
+
+.corner-btn.off {
+  color: var(--muted);
 }
 
 .title-foot {
@@ -258,9 +290,9 @@ code {
 
 .map-side {
   left: 628px;
-  top: 20px;
+  top: 52px;
   width: 312px;
-  height: 500px;
+  height: 468px;
   background: var(--panel);
   border: 2px solid var(--edge);
   padding: 16px;
@@ -316,14 +348,13 @@ code {
 .hud-cmd {
   left: 232px;
   top: 8px;
-  width: 496px;
+  width: 410px;
   background: rgba(4, 8, 14, 0.88);
   border: 2px solid #2b3a4c;
   padding: 3px 10px;
   font-size: 20px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1;
+  overflow-wrap: anywhere;
 }
 
 .hud-cmd .prompt {
@@ -365,7 +396,7 @@ code {
 }
 
 .hud-stats {
-  right: 8px;
+  right: 92px;
   top: 8px;
   width: 214px;
   background: var(--panel);
@@ -405,7 +436,7 @@ code {
 }
 
 .hud-clear {
-  right: 8px;
+  right: 92px;
   top: 104px;
   width: 214px;
 }
@@ -648,7 +679,7 @@ code {
 .log {
   left: 12px;
   right: 12px;
-  top: 12px;
+  top: 52px;
   bottom: 12px;
   background: var(--panel-solid);
   border: 2px solid var(--edge);
@@ -673,6 +704,7 @@ code {
 
 .log .grid {
   flex: 1;
+  min-height: 0;
   overflow: auto;
   padding: 12px 16px;
   display: grid;
@@ -762,4 +794,13 @@ code {
   .card {
     animation: none;
   }
+}
+
+/* Overlays sit above the screen beneath; the corner toggles above everything. */
+.log,
+.results,
+.pause,
+.card,
+.dialogue {
+  z-index: 30;
 }

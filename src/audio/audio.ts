@@ -1,5 +1,6 @@
 // Synthesised sound and music with Web Audio: no audio files. Nothing plays until the first
 // key press or click (browsers require a gesture), and nothing plays in tests (no AudioContext).
+import { notesFor, type Track, track, trackBars, type Voice } from "./score.ts";
 
 export type Sfx = "select" | "move" | "strike" | "miss" | "catch" | "herring" | "judge-right" | "judge-wrong" | "bite" | "star" | "fanfare" | "fail" | "blip";
 
@@ -8,11 +9,6 @@ let master: GainNode | null = null;
 let musicGain: GainNode | null = null;
 let soundOn = true;
 let musicOn = true;
-let track: "lake" | "boss" | "none" = "none";
-let wanted: "lake" | "boss" | "none" = "none";
-let nextNote = 0;
-let step = 0;
-let timer: number | undefined;
 
 export function initAudio(): void {
   if (ctx || typeof AudioContext === "undefined") return;
@@ -23,7 +19,7 @@ export function initAudio(): void {
   musicGain = ctx.createGain();
   musicGain.gain.value = musicOn ? 0.22 : 0;
   musicGain.connect(master);
-  if (wanted !== "none") playMusic(wanted);
+  if (wanted.length) playMusic(wanted);
 }
 
 export function setSound(on: boolean): void {
@@ -116,37 +112,82 @@ export function sfx(name: Sfx): void {
   }
 }
 
-// An original, sleepy ice-fishing loop in D major pentatonic, and a tense one for the drill.
-const LAKE_MELODY = [74, 0, 76, 78, 0, 81, 78, 76, 74, 0, 71, 0, 69, 71, 74, 0, 76, 0, 78, 81, 83, 81, 78, 0, 76, 74, 71, 0, 74, 0, 0, 0];
-const LAKE_BASS = [50, 50, 57, 57, 47, 47, 55, 55];
-const BOSS_MELODY = [62, 0, 63, 0, 62, 0, 65, 64, 62, 0, 63, 0, 60, 0, 58, 0, 62, 0, 63, 0, 67, 0, 65, 63, 62, 0, 60, 0, 58, 57, 58, 0];
-const BOSS_BASS = [38, 38, 38, 41, 38, 38, 36, 34];
+// ---------- Music: plays src/audio/score.ts, track after track ----------
 
 const midi = (n: number) => 440 * 2 ** ((n - 69) / 12);
 
-function schedule(): void {
-  if (!ctx || !musicGain || track === "none") return;
-  const spb = track === "boss" ? 0.14 : 0.2;
-  while (nextNote < ctx.currentTime + 0.3) {
-    const mel = track === "boss" ? BOSS_MELODY : LAKE_MELODY;
-    const bass = track === "boss" ? BOSS_BASS : LAKE_BASS;
-    const n = mel[step % mel.length]!;
-    if (n) tone(midi(n), nextNote, spb * 1.6, track === "boss" ? "square" : "triangle", 0.25, musicGain);
-    if (step % 4 === 0) tone(midi(bass[(step / 4) % bass.length]!), nextNote, spb * 3.5, "triangle", 0.35, musicGain);
-    if (track === "boss" && step % 2 === 0) noise(nextNote, 0.04, 0.15, 6000);
-    nextNote += spb;
-    step++;
+function drum(voice: Voice, t: number, dest: AudioNode): void {
+  if (!ctx) return;
+  if (voice === "kick") {
+    tone(110, t, 0.18, "sine", 0.5, dest, 42);
+    return;
+  }
+  const len = voice === "hat" ? 0.04 : 0.12;
+  const n = Math.floor(ctx.sampleRate * len);
+  const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const f = ctx.createBiquadFilter();
+  f.type = voice === "hat" ? "highpass" : "bandpass";
+  f.frequency.value = voice === "hat" ? 7000 : 1800;
+  const g = ctx.createGain();
+  g.gain.value = voice === "hat" ? 0.12 : 0.22;
+  src.connect(f).connect(g).connect(dest);
+  src.start(t);
+}
+
+const VOICE_VOL: Record<Voice, number> = { lead: 0.2, counter: 0.09, bass: 0.3, pad: 0.05, kick: 0, snare: 0, hat: 0 };
+
+let playlist: string[] = [];
+let wanted: string[] = [];
+let current: Track | null = null;
+let listIndex = 0;
+let bar = 0;
+let nextBar = 0;
+let timer: number | undefined;
+
+function scheduleBars(): void {
+  if (!ctx || !musicGain || !current) return;
+  while (nextBar < ctx.currentTime + 0.4) {
+    const t = current;
+    if (bar >= trackBars(t)) {
+      // On to the next track in the playlist, after a bar's rest.
+      listIndex = (listIndex + 1) % playlist.length;
+      current = track(playlist[listIndex]!);
+      bar = 0;
+      nextBar += t.step * t.stepsPerBar;
+      continue;
+    }
+    for (const n of notesFor(t, bar)) {
+      const at = nextBar + (n.step + (n.step % 2 === 1 ? t.swing : 0)) * t.step;
+      if (n.voice === "kick" || n.voice === "snare" || n.voice === "hat") {
+        drum(n.voice, at, musicGain);
+        continue;
+      }
+      const type: OscillatorType = n.voice === "lead" ? t.lead : n.voice === "counter" ? t.counter : n.voice === "pad" ? "sine" : "triangle";
+      const dur = n.len * t.step * (n.voice === "pad" ? 1.1 : 0.95);
+      tone(midi(n.midi), at, dur, type, VOICE_VOL[n.voice] * (type === "square" || type === "sawtooth" ? 0.45 : 1), musicGain);
+    }
+    nextBar += t.step * t.stepsPerBar;
+    bar++;
   }
 }
 
-export function playMusic(which: "lake" | "boss" | "none"): void {
-  wanted = which;
-  if (!ctx) return;
-  if (which === track) return;
-  track = which;
-  step = 0;
-  nextNote = ctx.currentTime + 0.1;
+/** Plays a playlist of track ids from the start; the same playlist again keeps playing. */
+export function playMusic(ids: string[]): void {
+  wanted = ids;
+  if (!ctx || !musicGain) return;
+  if (ids.join() === playlist.join() && current) return;
+  playlist = ids;
   if (timer !== undefined) clearInterval(timer);
   timer = undefined;
-  if (which !== "none") timer = window.setInterval(schedule, 100);
+  current = null;
+  if (!ids.length) return;
+  listIndex = 0;
+  current = track(ids[0]!);
+  bar = 0;
+  nextBar = ctx.currentTime + 0.15;
+  timer = window.setInterval(scheduleBars, 100);
 }

@@ -1,7 +1,9 @@
 // The app: one stage, one lake, and the screen currently on top of it.
 import { initAudio, playMusic, setMusic, setSound, sfx } from "../audio/audio.ts";
+import { playlistFor } from "../audio/score.ts";
 import { HOLES, SPECIES } from "../content/index.ts";
 import { emptyProgress, parseProgress, type Progress } from "../game/progress.ts";
+import { cornerToggles } from "./corner.ts";
 import { LakeScene } from "./scene.ts";
 import { Stage } from "./stage.ts";
 
@@ -65,6 +67,7 @@ export class App {
     this.stage.ui.replaceChildren();
     this.screen = screen;
     screen.enter();
+    this.stage.ui.append(cornerToggles(this));
   }
 
   private frame(t: number): void {
@@ -105,7 +108,8 @@ export class App {
     return p.settings[setting];
   }
 
-  music(which: "lake" | "boss" | "none"): void {
-    playMusic(which);
+  /** Music for a place: the title and map, a Hole (by index), or the Q-Day drill. */
+  music(place: "title" | "boss" | number): void {
+    playMusic(playlistFor(place));
   }
 }

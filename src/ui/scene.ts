@@ -95,6 +95,7 @@ export class LakeScene {
   /** Darken the water behind a card. */
   dim = false;
   sharkSpeed = 1;
+  /** Slow fish: the "Fish speed: slow" setting, for more reading time. */
   calm = false;
   reducedMotion = false;
   /** Hide the banners' text (title screen). */
@@ -143,7 +144,7 @@ export class LakeScene {
     for (const f of this.fish) if (f.state === "swim") f.state = "leaving";
     this.ambient = ambient;
     this.laneCount = lines.length;
-    const mul = speed * (this.calm ? 0.55 : 1);
+    const mul = speed;
     lines.forEach((text, lane) => {
       const t = text.trim();
       const bannerW = ambient ? 0 : Math.ceil(this.measure.measureText(t).width) + 16;
@@ -257,7 +258,7 @@ export class LakeScene {
     const targetX = this.fishing ? this.hookX : HOOK_X;
     this.hookXCur += (targetX - this.hookXCur) * Math.min(1, dt * 16);
 
-    const move = this.reducedMotion ? 0.35 : 1;
+    const move = (this.reducedMotion ? 0.35 : 1) * (this.calm && !this.ambient ? 0.5 : 1);
     for (const f of this.fish) {
       f.t += dt;
       if (f.state === "swim") {

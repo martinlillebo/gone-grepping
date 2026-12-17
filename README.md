@@ -20,7 +20,7 @@ A warm-up for Licence to KEM, the full post-quantum migration game: fewer ideas,
 - Every Hole ends with a **Field note**: the real one-liner that does what you just did by hand.
 - The **Catch log** collects every algorithm you've met, with one fact and a source each.
 
-Keyboard or mouse; desktop recommended.
+Keyboard or mouse; desktop recommended. Music and sound toggles sit in the top-right corner; slow the fish down on the title screen or in the pause menu (Esc).
 
 Every push to `main` runs the check on GitHub Actions and deploys `dist/` to GitHub Pages (`.github/workflows/deploy.yml`).
 

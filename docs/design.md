@@ -59,7 +59,11 @@ Deliberately left to Licence to KEM: Mosca's inequality, CBOMs, dependencies and
 - One 960×540 stage scaled to the window: a canvas for the lake (sky with aurora, the ice with its hexagonal lattice, the water and its lanes) and DOM overlays for the HUD, cards, dialogue, map and Catch log.
 - Pixel sprites as text grids (`src/ui/sprites.ts`): Tux on a bucket in a beanie, Grep-pa the walrus in a fishing cap, Pcap the shark with a blinking REC light. Fish are drawn procedurally; while swimming they all look alike (colour never gives the answer away); in the Catch log they wear their status colour.
 - Fonts: VT323 (banners, body) and Press Start 2P (titles), bundled.
-- Sound and music synthesised with Web Audio after the first key press or click; no audio files. Separate sound and music toggles, and **Calm water** (slower fish). `prefers-reduced-motion` turns off the typewriter, twinkling and most bobbing.
+- Sound and music synthesised with Web Audio after the first key press or click; no audio files.
+- **Music** (`src/audio/score.ts`, pure and tested): five original tracks: *Lattice Lake* (title and map), *Aurora over Port 22*, *Shanty for a Bad Handshake* (6/8), *Thin Ice (RSA Blues)* (swung) and *Q-Day* (the drill). A track is a scale, a chord progression and motifs in scale degrees. Each 8-bar phrase plays one Part: intro (bass and pad), theme, counter (an answering lead over arpeggios), variation (ornamented motifs, seeded so it's the same every time), break (drums and bass, half a lead) or high (the theme an octave up). After every round of Parts the key moves; after two rounds (1½–3 minutes) the playlist moves on. Holes start on different tracks.
+- **Corner toggles** on every screen (top right): music and sound, saved in localStorage.
+- **Fish speed**: normal or slow (half speed, for more reading time), on the title screen and in the pause menu; applies at once.
+- `prefers-reduced-motion` turns off the typewriter, twinkling and most bobbing.
 
 ## Tech
 
@@ -75,4 +79,5 @@ Next up:
 
 1. A human play-through for feel: fish speed per Hole, Pcap's frequency, how long the intros feel.
 2. Listen to the sound and music in a real browser (tests can't).
-3. Phone layout: the stage scales down, but banners get small below ~700 px wide.
+3. Listen to the five tracks in a real browser and tune the mix (lead vs pad vs drums).
+4. Phone layout: the stage scales down, but banners get small below ~700 px wide.

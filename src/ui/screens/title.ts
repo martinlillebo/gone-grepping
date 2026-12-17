@@ -13,16 +13,14 @@ export class TitleScreen implements Screen {
     app.scene.fishing = false;
     app.scene.sharkOn = false;
     app.scene.setCast(["a", "b", "c", "d", "e", "f", "g"], 1, true);
-    app.music("lake");
-    const s = app.progress.settings;
-    const toggle = (setting: "sound" | "music" | "calm", label: string) => {
-      const b = h("button", { class: "btn", text: `${label}: ${s[setting] ? "on" : "off"}` });
-      b.addEventListener("click", () => {
-        const on = app.toggle(setting);
-        b.textContent = `${label}: ${on ? "on" : "off"}`;
-      });
-      return b;
-    };
+    app.music("title");
+    const speed = h("button", { class: "btn" });
+    const renderSpeed = () => (speed.textContent = `Fish speed: ${app.progress.settings.calm ? "slow" : "normal"}`);
+    speed.addEventListener("click", () => {
+      app.toggle("calm");
+      renderSpeed();
+    });
+    renderSpeed();
     const start = h("button", { class: "btn primary", onclick: () => this.start(), html: "Go fishing <span class='key'>Enter</span>" });
     app.stage.ui.append(
       h("div", { class: "title-card" }, h("h1", { text: "GONE GREPPING" }), h("div", { class: "tagline", text: "Every line is a fish. Most are red herrings." })),
@@ -31,7 +29,8 @@ export class TitleScreen implements Screen {
         { class: "title-menu" },
         start,
         h("button", { class: "btn", onclick: () => void openLog(app), html: "Catch log <span class='key'>L</span>" }),
-        h("div", { class: "row" }, toggle("sound", "Sound"), toggle("music", "Music"), toggle("calm", "Calm water")),
+        speed,
+        h("div", { class: "hint", text: "Slow fish give you twice the time to read each banner." }),
       ),
       h("div", {
         class: "title-foot",
