@@ -8,7 +8,9 @@
 
 An ice-fishing arcade game in the browser that teaches you to read post-quantum handshakes. Tux fishes on Lattice Lake, where every command's output spills into the water and each line swims off as a fish towing its text. Grep-pa the walrus orders a catch: *the key exchange*, *the host key*, *what the shark can harvest*. Hook the right banner. Under the ice, Pcap the shark records every classical handshake to decrypt on Q-Day.
 
-A warm-up for [Licence to KEM](../pqc), the full post-quantum migration game: fewer ideas, one at a time, and more game.
+**Play it:** https://martinlillebo.github.io/gone-grepping/
+
+A warm-up for Licence to KEM, the full post-quantum migration game: fewer ideas, one at a time, and more game.
 
 ## Play
 
@@ -19,6 +21,8 @@ A warm-up for [Licence to KEM](../pqc), the full post-quantum migration game: fe
 - The **Catch log** collects every algorithm you've met, with one fact and a source each.
 
 Keyboard or mouse; desktop recommended.
+
+Every push to `main` runs the check on GitHub Actions and deploys `dist/` to GitHub Pages (`.github/workflows/deploy.yml`).
 
 ## Develop
 

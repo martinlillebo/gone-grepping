@@ -7,7 +7,8 @@ The agreed design. Terms are in [GLOSSARY.md](../GLOSSARY.md); facts and sources
 An ice-fishing arcade game in the browser. Tux sits by a hole on Lattice Lake. Every command he runs spills its output into the water, and each line of output swims off as a fish towing a banner with its text. Grep-pa the walrus asks for one particular catch ("the key exchange"). The player aims the hook at the right banner and strikes; the wrong line is a red herring and costs bait. Under the ice circles Pcap, a shark who records every handshake into `harvest.pcap` to decrypt on Q-Day, and bites any line in his way.
 
 - Title: **Gone Grepping**. Tagline: *"Every line is a fish. Most are red herrings."*
-- A warm-up for [Licence to KEM](../../pqc) (the full migration strategy game): a simpler, higher-level subset of its curriculum, one idea per level, and much more game than reading.
+- Live at https://martinlillebo.github.io/gone-grepping/ (GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to `main`).
+- A warm-up for Licence to KEM (the full migration strategy game): a simpler, higher-level subset of its curriculum, one idea per level, and much more game than reading.
 - Audience: a Linux admin who has never looked for post-quantum crypto in verbose output. After the game they can find the key exchange in `ssh -v`, `openssl s_client` and `curl -v`, tell hybrid from classical, know why key exchange is migrated first, know the new NIST names, and find the old config pin that keeps an upgraded server classical.
 - Tone: winter-cabin Linux humour. Jokes are about crypto, tools and infrastructure, and stay technically correct ("thin ice: RSA", "trawl now, decrypt later", red herrings).
 
