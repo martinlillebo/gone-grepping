@@ -24,11 +24,16 @@ Fedora 45, OpenSSL 4.0.3, OpenSSH 10.6p1, curl 8.21.0. Hosts renamed to `*.lake.
 ## Modelled (marked `// modelled` in `src/content/holes.ts`)
 
 - `Negotiated TLS1.3 group: SecP256r1MLKEM768` from a RHEL server in FIPS mode: the line format is OpenSSL's for any KEM group (P §2.2); only the P-256 and P-384 hybrids work in RHEL FIPS mode (P §8.1, Red Hat KB 7119430).
-- `Server Temp Key:` from OpenSSL ≤ 3.4 (P §2.2).
-- `Peer signature type: mldsa65` with a classical group (P §2.2 shows the mldsa65 line).
+- `Server Temp Key:` and `Peer signature type: ECDSA` from a client with OpenSSL ≤ 3.4 (P §2.2; 3.4's `s_cb.c`). These lines describe the client's OpenSSL, not the server's.
+- `Peer signature type: mldsa65` with a classical group, and no `Peer signing digest` line (ML-DSA has no separate digest; checked against `s_server` with an ML-DSA-65 certificate).
+- SSH casts that negotiate sntrup assume upstream OpenSSH client defaults: Fedora 45's crypto-policy client list has no sntrup (P §8.2), so a Fedora/RHEL client would get curve25519 from a 9.0–9.6 server.
 - `rpm -Kv` lines: as Red Hat shows them for RHEL 10.1 (P §8, S18); the lake's own package uses made-up key IDs.
 - Config files: syntax from P §2.3 (nginx `ssl_ecdh_curve`, Apache `SSLOpenSSLConfCmd Curves`, HAProxy `ssl-default-bind-curves`), P §3 (`KexAlgorithms`, the warning suppressed by a client-side `KexAlgorithms`), P §7 (JDK 27 `jdk.tls.namedGroups`).
 - `sshd -T` prints lowercase keywords (`kexalgorithms …`).
+
+## Fact-check (2026-12-17)
+
+A review against the notes above and local runs found 4 errors and 11 imprecisions; all were fixed: the `Server Temp Key` lesson (client-side, not server-side), the ML-DSA digest line, two hosts with contradicting configs, `ssl_ciphers AES256-GCM-SHA384` (TLS 1.2 RSA key transport, not "just symmetric"), FIPS-mode servers in the hybrid test (offer the NIST-curve hybrids too), RHEL 10's OpenSSH 9.9 predating the warning, and wording on FIPS, RPM v6 and certificate keys.
 
 ## Claims the game makes, and where they come from
 

@@ -1,7 +1,8 @@
 // The Holes of Lattice Lake, one idea each. Output is real where it could be captured (Fedora 45,
 // OpenSSL 4.0.3, OpenSSH 10.6p1, curl 8.21.0; hosts renamed), and trimmed to fit a banner:
 // long lines lose their tails (`MAC: <implicit> compression: none`). Modelled output is marked.
-// Answers are never written here: the rules derive them from the lines (src/game/ask.ts).
+// SSH casts with sntrup assume upstream OpenSSH client defaults (Fedora/RHEL crypto-policies leave
+// sntrup out). Answers are never written here: the rules derive them from the lines (src/game/ask.ts).
 import type { Hole } from "../game/types.ts";
 
 const SSH = (host: string) => `ssh -v tux@${host}.lake.example`;
@@ -73,7 +74,7 @@ export const HOLES: Hole[] = [
           "debug1: kex: algorithm: sntrup761x25519-sha512@openssh.com",
           "debug1: expecting SSH2_MSG_KEX_ECDH_REPLY",
         ],
-        aside: "OpenSSH 9.6 predates ML-KEM (9.9), so this server picked the older hybrid. The name still ends in `@openssh.com` there.",
+        aside: "OpenSSH 9.6 predates ML-KEM (9.9), so the newest hybrid both sides know is NTRU Prime, still named `@openssh.com` there. A Fedora or RHEL client leaves sntrup out of its list and would have got classical curve25519.",
       },
     ],
     fieldNote: {
@@ -144,7 +145,8 @@ export const HOLES: Hole[] = [
         ],
       },
       {
-        command: SSH("rink"),
+        // modelled: upstream OpenSSH client defaults, which still offer sntrup.
+        command: SSH("jetty"),
         ask: "kex",
         judge: { type: "quantum" },
         lines: [
@@ -328,28 +330,28 @@ export const HOLES: Hole[] = [
           "Verification: OK",
           "New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384",
         ],
-        aside: "The vault runs RHEL in FIPS mode. X25519 isn't in the FIPS module, so its hybrid is P-256 plus ML-KEM-768.",
+        aside: "The vault runs RHEL in FIPS mode. X25519 isn't FIPS-approved, so its hybrids use NIST curves: P-256 (or P-384) plus ML-KEM.",
       },
       {
-        // modelled: OpenSSL 3.4 and earlier print `Server Temp Key`.
-        command: S_CLIENT("shed"),
+        // modelled: OpenSSL 3.4 and earlier print `Server Temp Key` and a short signature type.
+        command: `ssh shed ${S_CLIENT("baitshop")}`,
         ask: "kex",
         judge: { type: "quantum" },
         lines: [
           "Peer signing digest: SHA256",
-          "Peer signature type: rsa_pss_rsae_sha256",
+          "Peer signature type: ECDSA",
           "Server Temp Key: X25519, 253 bits",
           "---",
           "New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384",
           "Protocol: TLSv1.3",
         ],
-        aside: "This came from the old shed, whose OpenSSL is older than 3.5: it says `Server Temp Key` and can't do hybrid at all.",
+        aside: "Tux ran this from the old shed, whose own OpenSSL predates 3.5: it says `Server Temp Key`, and it can't offer a hybrid, so this says nothing about whether the server could. Test from a modern client.",
       },
     ],
     fieldNote: {
       title: "Test a TLS server",
       command: "openssl s_client -connect host:443 </dev/null 2>/dev/null | grep -E 'TLS1.3 group|Temp Key'",
-      text: "Needs OpenSSL 3.5+ to print the Negotiated line. Add `-groups X25519MLKEM768` to ask: can this server do hybrid at all? If not, the handshake fails.",
+      text: "Needs OpenSSL 3.5+ on your side. `Server Temp Key` means your own OpenSSL is too old to tell. Add `-groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024` to ask: can this server do hybrid at all?",
     },
   },
   {
@@ -360,7 +362,7 @@ export const HOLES: Hole[] = [
     speed: 0.85,
     intro: [
       { who: "Grep-pa", text: "Out on the rink they play curling. We just use curl." },
-      { who: "Grep-pa", text: "`curl -v` squeezes the handshake into one line: `SSL connection using` version / cipher / group / certificate key type." },
+      { who: "Grep-pa", text: "`curl -v` built with OpenSSL 3.2+ squeezes the handshake into one line: `SSL connection using` version / cipher / group / certificate key type." },
       { who: "Grep-pa", text: "Hook that line. Then tell me which field is the key exchange." },
     ],
     outro: [{ who: "Grep-pa", text: "One line, four answers. Grep for it and you'll never scroll a handshake again." }],
@@ -408,19 +410,19 @@ export const HOLES: Hole[] = [
           "* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / secp256r1 / id-ecPublicKey",
           "* ALPN: server accepted h2",
         ],
-        aside: "Two Client hellos: curl's default key shares are X25519MLKEM768 and X25519, the server wanted P-256 and asked again (a HelloRetryRequest). Classical in the end.",
+        aside: "Two Client hellos: OpenSSL's default key shares are X25519MLKEM768 and X25519, the server wanted P-256 and asked again (a HelloRetryRequest). Classical in the end.",
       },
       {
-        command: CURL("lodge"),
+        command: CURL("cabin"),
         ask: "kex",
         prompt: "Hook the line that names the key exchange.",
         judge: { type: "quantum" },
         lines: [
-          "* Host lodge.lake.example:443 was resolved.",
+          "* Host cabin.lake.example:443 was resolved.",
           "* IPv4: 192.0.2.50",
           "* TLSv1.3 (OUT), TLS handshake, Client hello (1):",
           "* SSL connection using TLSv1.3 / TLS_AES_128_GCM_SHA256 / X25519MLKEM768 / rsaEncryption",
-          "*   subject: CN=lodge.lake.example",
+          "*   subject: CN=cabin.lake.example",
           "*   issuer: O=Lattice Lake; CN=Lake Issuing CA 2",
         ],
         aside: "AES-128 and an RSA certificate, and still safe from harvest: the key exchange is what Pcap needs, and it's hybrid. The RSA certificate is a job for later.",
@@ -429,7 +431,7 @@ export const HOLES: Hole[] = [
     fieldNote: {
       title: "curl it",
       command: "curl -sv -o /dev/null https://host 2>&1 | grep 'SSL connection'",
-      text: "Version, cipher, group, certificate key type. The third field is the key exchange. `--curves X25519MLKEM768` forces the question.",
+      text: "Version, cipher, group, certificate key type, with curl built against OpenSSL 3.2+. The third field is the key exchange. `--curves X25519MLKEM768` forces the question.",
     },
   },
   {
@@ -483,7 +485,6 @@ export const HOLES: Hole[] = [
         command: S_CLIENT("lab"),
         ask: "harvestable",
         lines: [
-          "Peer signing digest: SHA256",
           "Peer signature type: mldsa65",
           "Peer Temp Key: X25519, 253 bits",
           "---",
@@ -526,8 +527,8 @@ export const HOLES: Hole[] = [
     ],
     fieldNote: {
       title: "Harvest triage",
-      command: "openssl s_client -connect host:443 -groups X25519MLKEM768 </dev/null",
-      text: "Offer only the hybrid. If the handshake fails, the server can't do it: everything it sends today is harvestable. Fix those first.",
+      command: "openssl s_client -connect host:443 -groups X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024 </dev/null",
+      text: "Offer only hybrids (the NIST-curve ones too, for servers in FIPS mode). If the handshake fails, the server can't do any: everything it sends today is harvestable. Fix those first.",
     },
   },
   {
@@ -607,7 +608,7 @@ export const HOLES: Hole[] = [
           "        Subject: CN=igloo.lake.example",
           "            Public Key Algorithm: id-ecPublicKey",
         ],
-        aside: "A classical EC key, signed by a post-quantum CA. The CA's ML-DSA signature is the post-quantum part.",
+        aside: "A classical EC key, signed by a post-quantum CA. The CA's ML-DSA signature is the post-quantum part, but the server still proves itself with its classical EC key on every handshake.",
       },
     ],
     fieldNote: {
@@ -657,12 +658,12 @@ export const HOLES: Hole[] = [
         },
       },
       {
-        command: "grep -n ssl_ /etc/nginx/conf.d/rink.conf",
+        command: "grep -n ssl_ /etc/nginx/conf.d/kiosk.conf",
         ask: "classical-pin",
         prompt: "Hook the line that keeps nginx classical.",
         lines: [
-          "4:    ssl_certificate     /etc/pki/tls/certs/rink.crt;",
-          "5:    ssl_certificate_key /etc/pki/tls/private/rink.key;",
+          "4:    ssl_certificate     /etc/pki/tls/certs/kiosk.crt;",
+          "5:    ssl_certificate_key /etc/pki/tls/private/kiosk.key;",
           "6:    ssl_protocols       TLSv1.2 TLSv1.3;",
           "7:    ssl_ecdh_curve      X25519:prime256v1;",
           "8:    ssl_ciphers         HIGH:!aNULL:!MD5;",
@@ -680,7 +681,10 @@ export const HOLES: Hole[] = [
               text: "ssl_ecdh_curve X25519Kyber768Draft00:X25519;",
               why: "That's the pre-standard Kyber draft group, codepoint 0x6399: obsolete since RFC 10024. Chrome dropped it in version 131.",
             },
-            { text: "ssl_ciphers AES256-GCM-SHA384;", why: "Cipher suites are the symmetric side. The groups decide the key exchange." },
+            {
+              text: "ssl_ciphers AES256-GCM-SHA384;",
+              why: "That's a TLS 1.2 suite with plain RSA key transport: even more harvestable. And it doesn't touch TLS 1.3, where the groups decide the key exchange.",
+            },
           ],
           answer: 0,
         },
@@ -735,7 +739,7 @@ export const HOLES: Hole[] = [
           options: [
             {
               text: "Setting KexAlgorithms yourself silences the warning",
-              why: "Right. Since 10.1, OpenSSH warns when a session isn't post-quantum, unless you set KexAlgorithms yourself. Fedora and RHEL set it via crypto-policies, so you won't see it there either.",
+              why: "Right. Since 10.1, OpenSSH warns when a session isn't post-quantum, unless you set KexAlgorithms yourself. Fedora sets it via crypto-policies, so you won't see it there; RHEL 10's OpenSSH 9.9 predates the warning.",
             },
             { text: "Only the server warns, never the client", why: "The client has warned since OpenSSH 10.1; sshd 10.6 logs a warning too." },
             { text: "curve25519-sha256 is post-quantum", why: "It's classical X25519. Shor breaks it." },
@@ -746,7 +750,7 @@ export const HOLES: Hole[] = [
     ],
     fieldNote: {
       title: "Hunt the snags",
-      command: "grep -rniE 'kexalgorithms|ecdh_curve|curves|namedgroups' /etc/ssh /etc/nginx /etc/httpd",
+      command: "grep -rniE 'kexalgorithms|ecdh_curve|curves|groups' /etc/ssh /etc/nginx /etc/httpd",
       text: "On RHEL and Fedora also run `update-crypto-policies --show`: RHEL 10.1 and Fedora 43+ DEFAULT already prefer hybrids, unless something overrides them.",
     },
   },
@@ -848,13 +852,13 @@ export const HOLES: Hole[] = [
         ],
       },
       {
-        command: "grep -n ssl_ecdh_curve /etc/nginx/conf.d/*.conf",
+        command: "cd /etc/nginx/conf.d && grep -n ssl_ecdh_curve *.conf",
         ask: "classical-pin",
         prompt: "Hook the nginx pin that keeps a site classical.",
         lines: [
           "lodge.conf:7:    ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;",
           "shop.conf:7:    ssl_ecdh_curve auto;",
-          "tower.conf:9:    ssl_ecdh_curve secp384r1;",
+          "hut.conf:9:    ssl_ecdh_curve secp384r1;",
         ],
         aside: "`auto` with OpenSSL 3.5+ already prefers X25519MLKEM768. `secp384r1` alone is the snag.",
       },

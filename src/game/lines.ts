@@ -188,7 +188,7 @@ const RULES: Rule[] = [
     re: /Public Key Algorithm: (\S+)/,
     kind: "sig",
     algs: (m) => [m[1]!],
-    note: (m, c) => `The certificate's own public key, which signs whatever it vouches for. \`${m[1]}\`: ${short(c, m[1])}.`,
+    note: (m, c) => `The certificate's public key: a CA's signs certificates, a server's signs the handshake. \`${m[1]}\`: ${short(c, m[1])}.`,
   },
   {
     re: /Header V\d (\S+?)\/\S+ Signature/,
@@ -269,7 +269,7 @@ const RULES: Rule[] = [
   {
     re: /^\s*(ssl_ciphers|SSLCipherSuite)\s/i,
     kind: "noise",
-    note: () => "Cipher suite choices: the symmetric side. They don't decide the key exchange group.",
+    note: () => "Cipher suite choices. In TLS 1.2 a suite also picks the kind of key exchange (ECDHE or plain RSA); the groups, and TLS 1.3's key exchange, are set elsewhere.",
   },
   {
     re: /^\s*HostKeyAlgorithms\s+(\S+)/i,
